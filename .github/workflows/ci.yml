@@ -19,7 +19,7 @@ jobs:
         with: { r-version: '4.5', use-public-rspm: true }
       - name: R unit tests
         run: |
-          Rscript -e 'install.packages(c("testthat", "optparse", "ggplot2"), repos = "https://cloud.r-project.org")'
+          Rscript -e 'install.packages(c("testthat", "optparse", "ggplot2"))'
           Rscript -e 'testthat::test_dir("tests/testthat", stop_on_failure = TRUE)'
 
   stub:
