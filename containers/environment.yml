@@ -1,0 +1,15 @@
+# Conda environment for the R downstream steps (used with -profile conda, or to build a
+# local environment: conda env create -f containers/environment.yml).
+name: miamiomics-metagenome-r
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - r-base=4.4
+  - r-optparse=1.7
+  - r-ggplot2=3.5
+  - r-vegan=2.6
+  - r-permute=0.9
+  - bioconductor-phyloseq=1.50
+  - bioconductor-treesummarizedexperiment=2.14
+  - bioconductor-aldex2=1.38

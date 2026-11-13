@@ -1,0 +1,11 @@
+# Apptainer/Singularity image built from the Docker image (Pegasus / Bridges-2 users can
+# also let Nextflow pull docker://ghcr.io/pks72/miamiomics-metagenome:0.9.0 directly).
+#   apptainer build miamiomics-metagenome_0.9.0.sif containers/Singularity.def
+Bootstrap: docker
+From: ghcr.io/pks72/miamiomics-metagenome:0.9.0
+
+%labels
+    org.opencontainers.image.source https://github.com/pks72/MiamiOmics-Metagenome
+
+%test
+    Rscript -e 'library(phyloseq); library(ALDEx2); library(vegan)'

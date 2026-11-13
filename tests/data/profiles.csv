@@ -1,0 +1,9 @@
+sample,profiler,report
+ERR5766176,kraken2,ERR5766176.kraken2.report.txt
+ERR5766176,bracken,ERR5766176.bracken.report.txt
+ERR5766176_B,kraken2,ERR5766176_B.kraken2.report.txt
+ERR5766176_B,bracken,ERR5766176_B.bracken.report.txt
+ERR5766180,kraken2,ERR5766180.kraken2.report.txt
+ERR5766180,bracken,ERR5766180.bracken.report.txt
+ERR5766181,kraken2,ERR5766181.kraken2.report.txt
+ERR5766181,bracken,ERR5766181.bracken.report.txt

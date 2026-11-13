@@ -1,0 +1,42 @@
+100.00	108	0	R	1	root
+100.00	108	0	R1	131567	  cellular organisms
+100.00	108	0	D	2759	    Eukaryota
+100.00	108	0	D1	33154	      Opisthokonta
+87.96	95	0	K	33208	        Metazoa
+87.96	95	0	K1	6072	          Eumetazoa
+87.96	95	0	K2	33213	            Bilateria
+87.96	95	0	K3	33511	              Deuterostomia
+87.96	95	0	P	7711	                Chordata
+87.96	95	0	P1	89593	                  Craniata
+87.96	95	0	P2	7742	                    Vertebrata
+87.96	95	0	P3	7776	                      Gnathostomata
+87.96	95	0	P4	117570	                        Teleostomi
+87.96	95	0	P5	117571	                          Euteleostomi
+87.96	95	0	P6	8287	                            Sarcopterygii
+87.96	95	0	P7	1338369	                              Dipnotetrapodomorpha
+87.96	95	0	P8	32523	                                Tetrapoda
+87.96	95	0	P9	32524	                                  Amniota
+87.96	95	0	C	40674	                                    Mammalia
+87.96	95	0	C1	32525	                                      Theria
+87.96	95	0	C2	9347	                                        Eutheria
+87.96	95	0	C3	1437010	                                          Boreoeutheria
+87.96	95	0	C4	314146	                                            Euarchontoglires
+87.96	95	0	O	9443	                                              Primates
+87.96	95	0	O1	376913	                                                Haplorrhini
+87.96	95	0	O2	314293	                                                  Simiiformes
+87.96	95	0	O3	9526	                                                    Catarrhini
+87.96	95	0	O4	314295	                                                      Hominoidea
+87.96	95	0	F	9604	                                                        Hominidae
+87.96	95	0	F1	207598	                                                          Homininae
+87.96	95	0	G	9605	                                                            Homo
+87.96	95	95	S	9606	                                                              Homo sapiens
+12.04	13	0	K	4751	        Fungi
+12.04	13	0	K1	451864	          Dikarya
+12.04	13	0	P	4890	            Ascomycota
+12.04	13	0	P1	716545	              saccharomyceta
+12.04	13	0	P2	147537	                Saccharomycotina
+12.04	13	0	C	4891	                  Saccharomycetes
+12.04	13	0	O	4892	                    Saccharomycetales
+12.04	13	0	F	4893	                      Saccharomycetaceae
+12.04	13	0	G	4930	                        Saccharomyces
+12.04	13	13	S	4932	                          Saccharomyces cerevisiae
