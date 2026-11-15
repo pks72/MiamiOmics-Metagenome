@@ -4,7 +4,7 @@ process UNTAR {
     label 'process_single'
 
     conda 'conda-forge::tar=1.35'
-    container 'python:3.12-slim'
+    container 'quay.io/biocontainers/python:3.12'
 
     input:
     tuple val(name), path(archive)
@@ -17,7 +17,10 @@ process UNTAR {
     dbname = archive.name.replaceAll(/\.(tar\.gz|tgz|tar)$/, '')
     """
     mkdir -p tmp_untar ${dbname}
-    tar -xf ${archive} -C tmp_untar
+    case "${archive}" in
+        *.gz|*.tgz) tar -xzf ${archive} -C tmp_untar ;;
+        *)          tar -xf  ${archive} -C tmp_untar ;;
+    esac
     # If the archive holds a single top-level folder, use its content directly
     if [ \$(ls -A tmp_untar | wc -l) -eq 1 ] && [ -d "tmp_untar/\$(ls -A tmp_untar)" ]; then
         mv tmp_untar/*/* ${dbname}/

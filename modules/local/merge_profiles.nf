@@ -4,7 +4,7 @@ process MERGE_PROFILES {
     label 'process_single'
 
     conda 'conda-forge::python=3.12.7'
-    container 'python:3.12-slim'
+    container 'quay.io/biocontainers/python:3.12'
 
     input:
     tuple val(profiler), val(samples), path(reports, stageAs: 'reports/*/*')
