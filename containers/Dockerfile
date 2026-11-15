@@ -12,8 +12,11 @@ LABEL org.opencontainers.image.source="https://github.com/pks72/MiamiOmics-Metag
 
 # Bioconductor 3.22 pins Bioconductor package versions to that release (R 4.5); the same
 # release is pinned in environment.yml (bioconda has no 3.21 builds).
+# Rfast (an ALDEx2 dependency) and RcppParallel are rebuilt from source: the prebuilt Rfast
+# binary links against a different TBB than the installed RcppParallel and fails to load.
 RUN Rscript -e 'BiocManager::install(c("phyloseq", "TreeSummarizedExperiment", "ALDEx2"), ask = FALSE, update = FALSE)' \
  && Rscript -e 'install.packages(c("vegan", "permute", "optparse", "ggplot2"), repos = "https://cloud.r-project.org")' \
+ && Rscript -e 'install.packages(c("RcppParallel", "Rfast"), repos = "https://cloud.r-project.org", type = "source")' \
  && Rscript -e 'for (p in c("phyloseq","TreeSummarizedExperiment","ALDEx2","vegan","optparse","ggplot2")) library(p, character.only = TRUE)'
 
 # procps provides `ps`, used by Nextflow for task metrics
