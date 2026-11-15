@@ -16,6 +16,7 @@ opts <- list(
   make_option("--metadata", help = "Sample metadata TSV/CSV [required]"),
   make_option("--sample_col", default = "sample", help = "Sample ID column [default %default]"),
   make_option("--group_col", default = "group", help = "Grouping column [default %default]"),
+  make_option("--counts", default = "auto", help = "Values are read counts: true/false/auto (auto = all integers) [default %default]"),
   make_option("--method", default = "auto", help = "auto | aldex2 | clr_wilcox [default %default]"),
   make_option("--min_rel", type = "double", default = 1e-4, help = "Min. relative abundance for prevalence filter [default %default]"),
   make_option("--min_prev", type = "double", default = 0.1, help = "Min. fraction of samples passing --min_rel [default %default]"),
@@ -46,13 +47,25 @@ if (!al$has_meta || !usable_group(meta, args$group_col)) {
   quit(save = "no", status = 0)
 }
 m <- m[, al$samples, drop = FALSE]
-m <- m[, colSums(m) > 0, drop = FALSE]
+m <- drop_empty_samples(m, "differential abundance")
+m <- m[, intersect(colnames(m), complete_samples(meta[colnames(m), , drop = FALSE], args$group_col,
+                                                 "differential abundance")), drop = FALSE]
 meta <- meta[colnames(m), , drop = FALSE]
+if (!usable_group(meta, args$group_col)) {
+  write_note(paste0(pre, "_da_SKIPPED.txt"), "Differential abundance skipped: after removing samples without counts ",
+             "or without a '", args$group_col, "' value, fewer than 2 groups with >= 2 samples remain.")
+  quit(save = "no", status = 0)
+}
 grp <- factor(meta[[args$group_col]])
 mf <- prevalence_filter(m, args$min_rel, args$min_prev)
-is_counts <- all(abs(m - round(m)) < 1e-8)
+is_counts <- is_count_matrix(m, args$counts)
 method <- if (args$method == "auto") (if (is_counts) "aldex2" else "clr_wilcox") else args$method
-if (method == "aldex2" && !is_counts) stop("ALDEx2 needs integer counts; use --method clr_wilcox")
+if (method == "aldex2" && !is_counts) {
+  # Count-based models do not apply to relative abundances (e.g. MetaPhlAn)
+  write_note(paste0(pre, "_da_SKIPPED.txt"), "Differential abundance skipped: ALDEx2 needs read counts, but this ",
+             "table holds relative abundances; use --da_method auto or clr_wilcox.")
+  quit(save = "no", status = 0)
+}
 message(sprintf("[differential_abundance] %s: method=%s, %d features, %d samples, %d groups",
                 args$profiler, method, nrow(mf), ncol(mf), nlevels(grp)))
 

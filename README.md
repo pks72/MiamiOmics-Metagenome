@@ -65,7 +65,7 @@ S02,reads/S02_R1.fastq.gz,
 
 ```csv
 sample,profiler,report
-S01,bracken,taxprofiler/bracken/k2_std/S01_k2_std.bracken.kraken2.report_bracken_species.txt
+S01,bracken,taxprofiler/bracken/k2_std/S01_k2_std.bracken.kraken2.report_bracken.txt
 S01,metaphlan,taxprofiler/metaphlan/mpa4/S01_mpa4.metaphlan_profile.txt
 ```
 
@@ -128,7 +128,7 @@ Steps that cannot run on a given data set (e.g. fewer than two groups with two s
 ## Reproducibility
 
 - Every process runs in a pinned container (BioContainers for fastp 1.4.0, Bowtie2 2.5.5, Kraken2 2.17.2, Bracken 3.1, MetaPhlAn 4.1.1, HUMAnN 3.9; `python:3.12-slim` for the Python helpers) and has a matching `conda` directive.
-- The R steps use one image built from [containers/Dockerfile](containers/Dockerfile) (Bioconductor 3.21: phyloseq, TreeSummarizedExperiment, ALDEx2, vegan); [containers/environment.yml](containers/environment.yml) is the Conda equivalent.
+- The R steps use one image built from [containers/Dockerfile](containers/Dockerfile) (R 4.5, Bioconductor 3.22: phyloseq, TreeSummarizedExperiment, ALDEx2, vegan); [containers/environment.yml](containers/environment.yml) pins the same R and Bioconductor release for Conda. CRAN packages in the image (vegan, ggplot2, optparse) are not snapshot-pinned, so `software_versions.yml` is the record of what actually ran.
 - Each process writes `versions.yml`; they are collected into `pipeline_info/software_versions.yml` and appended to the HTML report.
 - Random steps (permutations, ALDEx2 Monte-Carlo sampling, jitter) use `--seed`.
 - Helper scripts in `bin/` are standalone command-line tools (`--help`), unit-tested in `tests/` (Python `unittest`, R `testthat`).

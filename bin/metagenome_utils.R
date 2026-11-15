@@ -158,6 +158,30 @@ usable_group <- function(meta, group_col, min_n = 2) {
   length(tab) >= 2 && all(tab >= min_n)
 }
 
+#' Samples (rownames of meta) with no missing value in any of `cols`; warns about the rest.
+complete_samples <- function(meta, cols, what = "tests") {
+  cols <- cols[nzchar(cols) & cols %in% colnames(meta)]
+  ok <- if (length(cols)) stats::complete.cases(meta[, cols, drop = FALSE]) else rep(TRUE, nrow(meta))
+  if (any(!ok)) warning("Samples with missing ", paste(cols, collapse = "/"), " excluded from ", what, ": ",
+                        paste(rownames(meta)[!ok], collapse = ", "))
+  rownames(meta)[ok]
+}
+
+#' Are the values read counts? `counts` is "true", "false" or "auto" (auto = all integers).
+is_count_matrix <- function(m, counts = "auto") {
+  counts <- tolower(counts)
+  if (counts %in% c("true", "false")) return(counts == "true")
+  all(abs(m - round(m)) < 1e-8)
+}
+
+#' Drop all-zero sample columns with a warning (they have no composition to analyse).
+drop_empty_samples <- function(m, what = "analysis") {
+  empty <- colSums(m) <= 0
+  if (any(empty)) warning("Samples with no counts excluded from ", what, ": ",
+                          paste(colnames(m)[empty], collapse = ", "))
+  m[, !empty, drop = FALSE]
+}
+
 #' Format a "skipped" note so downstream steps and the report can show why.
 write_note <- function(path, ...) {
   writeLines(paste0(...), path)

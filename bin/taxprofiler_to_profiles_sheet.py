@@ -6,8 +6,14 @@ downstream entry.
 It looks for per-sample reports in the standard taxprofiler layout:
 
   <outdir>/kraken2/<db_name>/<sample>_<db_name>.kraken2.kraken2.report.txt
-  <outdir>/bracken/<db_name>/<sample>_<db_name>...report_bracken*.txt
+  <outdir>/bracken/<db_name>/<sample>_<db_name>.bracken.kraken2.report_bracken*.txt
   <outdir>/metaphlan/<db_name>/<sample>_<db_name>.metaphlan_profile.txt
+
+The intermediate Kraken2 reports that taxprofiler keeps for Bracken
+(``--bracken_save_intermediatekraken2``: ``*.bracken.kraken2.report.txt``) are skipped,
+so they are not mistaken for a second Kraken2 profile of the same sample.
+Without ``--perform_runmerging`` taxprofiler names files ``<sample>_<run_accession>_<db>``,
+so the sample names in the sheet will include the run accession.
 
 and writes ``sample,profiler,report`` rows. Aggregated tables (e.g. taxprofiler's
 ``combine`` / ``taxpasta`` outputs) are ignored: this pipeline merges per-sample files
@@ -30,6 +36,10 @@ PATTERNS = {
     "bracken": "*report_bracken*.txt",
     "metaphlan": "*metaphlan_profile.txt",
 }
+# files matching PATTERNS that are not profiles of that profiler
+EXCLUDE = {
+    "kraken2": ".bracken.kraken2.report.txt",
+}
 HUMANN = {
     "humann_pathabundance": "*_pathabundance.tsv",
     "humann_genefamilies": "*_genefamilies.tsv",
@@ -51,7 +61,9 @@ def collect(outdir, profiler, pattern, wanted_db):
     dbs = sorted(d for d in os.listdir(root) if os.path.isdir(os.path.join(root, d)))
     if wanted_db:
         dbs = [d for d in dbs if d == wanted_db]
-    hits = {d: sorted(glob.glob(os.path.join(root, d, pattern))) for d in dbs}
+    hits = {d: sorted(f for f in glob.glob(os.path.join(root, d, pattern))
+                      if not (profiler in EXCLUDE and f.endswith(EXCLUDE[profiler])))
+            for d in dbs}
     hits = {d: f for d, f in hits.items() if f}
     if len(hits) > 1:
         sys.exit(f"ERROR: {profiler} has results for several databases {sorted(hits)}; choose one with --db")
@@ -92,7 +104,7 @@ def main(argv=None):
     seen = set()
     for s, prof, _ in rows:
         if (s, prof) in seen:
-            sys.exit(f"ERROR: sample '{s}' appears twice for {prof} (unmerged runs? use taxprofiler --perform_runmerging)")
+            sys.exit(f"ERROR: sample '{s}' appears twice for {prof} (several runs per sample? use taxprofiler --perform_runmerging)")
         seen.add((s, prof))
     with open(args.output, "w", newline="") as out:
         w = csv.writer(out, lineterminator="\n")

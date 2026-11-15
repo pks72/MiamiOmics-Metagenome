@@ -13,6 +13,8 @@ opts <- list(
   make_option("--object_rank", default = "species", help = "Rank used for the phyloseq/TSE objects [default %default]"),
   make_option("--keep_domains", default = "", help = "Comma-separated domains to keep, e.g. 'Bacteria,Archaea' (default: all)"),
   make_option("--exclude_regex", default = "", help = "Perl regex; matching lineages are removed (e.g. 's__Homo_sapiens')"),
+  make_option("--counts", default = "auto",
+              help = "Values are read counts (TSE assay 'counts') or not ('relabundance'): true/false/auto [default %default]"),
   make_option("--no_objects", action = "store_true", default = FALSE, help = "Skip phyloseq/TSE objects (tables only)"),
   make_option("--outdir", default = ".", help = "Output directory [default %default]")
 )
@@ -65,7 +67,9 @@ if (!args$no_objects) {
     ps <- phyloseq(otu_table(r$counts, taxa_are_rows = TRUE), tax_table(tax),
                    sample_data(al$meta[colnames(r$counts), , drop = FALSE]))
     saveRDS(ps, paste0(pre, "_phyloseq.rds"))
-    tse <- TreeSummarizedExperiment(assays = list(counts = r$counts),
+    # Name the assay after what it holds: read counts (Kraken2/Bracken) or relative abundances (MetaPhlAn)
+    assay_name <- if (is_count_matrix(r$counts, args$counts)) "counts" else "relabundance"
+    tse <- TreeSummarizedExperiment(assays = stats::setNames(list(r$counts), assay_name),
                                     rowData = S4Vectors::DataFrame(r$taxonomy, check.names = FALSE),
                                     colData = S4Vectors::DataFrame(al$meta[colnames(r$counts), , drop = FALSE],
                                                                    check.names = FALSE))

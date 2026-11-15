@@ -25,7 +25,7 @@ process QC_SUMMARY {
 
     stub:
     """
-    printf 'sample\\treads_raw\\treads_after_qc\\treads_after_host_removal\\n' > qc_read_summary.tsv
+    printf 'sample\\treads_raw\\treads_after_qc\\tpct_kept_qc\\thost_input_reads_or_pairs\\thost_alignment_pct\\n' > qc_read_summary.tsv
     printf '"%s":\\n    python: stub\\n' "${task.process}" > versions.yml
     """
 }

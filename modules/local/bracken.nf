@@ -22,7 +22,9 @@ process BRACKEN {
     """
     # Bracken stops with an error when no taxon at the requested level passes the
     # threshold (e.g. an empty or host-only sample). Write empty outputs instead.
-    if awk -F '\\t' -v l=${level} -v t=${threshold} '\$4==l && \$2>=t {f=1} END {exit !f}' ${kraken_report}; then
+    # The rank code is the third-last column in both the 6-column report and the
+    # 8-column --report-minimizer-data report.
+    if awk -F '\\t' -v l=${level} -v t=${threshold} '\$(NF-2)==l && \$2>=t {f=1} END {exit !f}' ${kraken_report}; then
         bracken \\
             -d ${db} \\
             -i ${kraken_report} \\

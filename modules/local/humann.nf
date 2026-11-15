@@ -10,8 +10,8 @@ process HUMANN {
 
     input:
     tuple val(meta), path(reads), path(metaphlan_profile)
-    path nucleotide_db
-    path protein_db
+    path nucleotide_db, stageAs: 'nucleotide_db/*'  // separate folders: the two databases may share a base name
+    path protein_db   , stageAs: 'protein_db/*'
 
     output:
     tuple val(meta), path('*_pathabundance.tsv'), emit: pathabundance

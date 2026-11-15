@@ -35,9 +35,11 @@ df <- read_delim_auto(args$table)
 m <- as.matrix(df[, -1, drop = FALSE]); rownames(m) <- df[[1]]; m[is.na(m)] <- 0
 al <- align_metadata(colnames(m), args$metadata, args$sample_col)
 m <- m[, al$samples, drop = FALSE]
-m <- m[, colSums(m) > 0, drop = FALSE]
-meta <- al$meta[colnames(m), , drop = FALSE]
+m <- drop_empty_samples(m, "beta diversity")
 mf <- prevalence_filter(m, args$min_rel, args$min_prev)
+# A sample can lose all its features to the prevalence filter; its composition is undefined
+mf <- drop_empty_samples(mf, "beta diversity (no features left after prevalence filtering)")
+meta <- al$meta[colnames(mf), , drop = FALSE]
 message(sprintf("[beta_diversity] %s: %d of %d features kept, %d samples", args$profiler, nrow(mf), nrow(m), ncol(mf)))
 
 if (ncol(mf) < 3 || nrow(mf) < 2) {
@@ -49,14 +51,24 @@ if (ncol(mf) < 3 || nrow(mf) < 2) {
 rel <- t(rel_abund(mf))  # samples x features
 dist_fun <- list(
   bray      = function() vegdist(rel, "bray"),
-  jaccard   = function() vegdist((rel >= args$min_rel) * 1, "jaccard", binary = TRUE),
+  jaccard   = function() vegdist((rel > 0 & rel >= args$min_rel) * 1, "jaccard", binary = TRUE),
   aitchison = function() vegdist(rel, "robust.aitchison")
 )
-dists <- intersect(trimws(strsplit(args$distances, ",")[[1]]), names(dist_fun))
-has_group <- al$has_meta && usable_group(meta, args$group_col)
-covs <- trimws(strsplit(args$covariates, ",")[[1]]); covs <- covs[nzchar(covs) & covs %in% colnames(meta)]
-strata <- if (nzchar(args$strata_col) && args$strata_col %in% colnames(meta)) meta[[args$strata_col]] else NULL
-perm_ctrl <- function(n) if (is.null(strata)) args$n_perm else permute::how(nperm = args$n_perm, blocks = strata[seq_len(n)])
+dists <- trimws(strsplit(args$distances, ",")[[1]])
+if (length(setdiff(dists, names(dist_fun)))) warning("Unknown distances ignored: ", paste(setdiff(dists, names(dist_fun)), collapse = ", "))
+dists <- intersect(dists, names(dist_fun))
+covs <- trimws(strsplit(args$covariates, ",")[[1]])
+missing_covs <- setdiff(covs[nzchar(covs)], colnames(meta))
+if (length(missing_covs)) warning("Covariates not in metadata (ignored): ", paste(missing_covs, collapse = ", "))
+covs <- covs[nzchar(covs) & covs %in% colnames(meta)]
+use_strata <- nzchar(args$strata_col) && args$strata_col %in% colnames(meta)
+if (nzchar(args$strata_col) && !use_strata) warning("--strata_col '", args$strata_col, "' not in metadata (ignored)")
+# Model samples: no missing group / covariate / strata value (all samples are still plotted)
+model_cols <- c(args$group_col, covs, if (use_strata) args$strata_col)
+tested <- if (al$has_meta) complete_samples(meta, model_cols, "PERMANOVA") else character(0)
+meta_t <- meta[tested, , drop = FALSE]
+has_group <- al$has_meta && usable_group(meta_t, args$group_col)
+perm_ctrl <- function() if (!use_strata) args$n_perm else permute::how(nperm = args$n_perm, blocks = factor(meta_t[[args$strata_col]]))
 
 perm_rows <- list(); disp_rows <- list(); pair_rows <- list(); coords_all <- list()
 for (dn in dists) {
@@ -81,22 +93,23 @@ for (dn in dists) {
   coords_all[[dn]] <- pts
 
   if (has_group) {
-    form <- as.formula(paste("d ~", paste(c(covs, paste0("`", args$group_col, "`")), collapse = " + ")))
+    dt <- as.dist(as.matrix(d)[tested, tested])
+    form <- as.formula(paste("dt ~", paste0("`", c(covs, args$group_col), "`", collapse = " + ")))
     set.seed(args$seed)
-    a <- adonis2(form, data = meta, permutations = perm_ctrl(nrow(meta)), by = "margin")
+    a <- adonis2(form, data = meta_t, permutations = perm_ctrl(), by = "margin")
     at <- as.data.frame(a); at$term <- rownames(at)
     perm_rows[[dn]] <- data.frame(distance = dn, term = at$term, df = at$Df, R2 = at$R2, F = at$F,
                                   p = at$`Pr(>F)`, n_perm = args$n_perm, row.names = NULL)
     set.seed(args$seed)
-    bd <- betadisper(d, meta[[args$group_col]])
+    bd <- betadisper(dt, factor(meta_t[[args$group_col]]))
     pt <- permutest(bd, permutations = args$n_perm)
     disp_rows[[dn]] <- data.frame(distance = dn, F = pt$tab$F[1], p = pt$tab$`Pr(>F)`[1])
-    lv <- levels(factor(meta[[args$group_col]]))
+    lv <- levels(factor(meta_t[[args$group_col]]))
     if (length(lv) > 2) {
-      dm <- as.matrix(d)
+      dm <- as.matrix(dt)
       pair_rows[[dn]] <- do.call(rbind, lapply(combn(lv, 2, simplify = FALSE), function(pr) {
-        s <- rownames(meta)[meta[[args$group_col]] %in% pr]
-        mm <- meta[s, , drop = FALSE]; mm$.g <- factor(mm[[args$group_col]])
+        s <- rownames(meta_t)[meta_t[[args$group_col]] %in% pr]
+        mm <- meta_t[s, , drop = FALSE]; mm$.g <- factor(mm[[args$group_col]])
         set.seed(args$seed)
         aa <- adonis2(as.dist(dm[s, s]) ~ .g, data = mm, permutations = args$n_perm)
         data.frame(distance = dn, comparison = paste(pr[2], "vs", pr[1]), R2 = aa$R2[1], F = aa$F[1], p = aa$`Pr(>F)`[1])

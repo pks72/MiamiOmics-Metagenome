@@ -115,8 +115,12 @@ class TestTaxprofilerSheet(unittest.TestCase):
         tmp = tempfile.mkdtemp()
         d = os.path.join(tmp, "kraken2", "db1"); os.makedirs(d)
         write(os.path.join(d, "S_1_db1.kraken2.kraken2.report.txt"), KREPORT)
+        # intermediate Kraken2 report kept for Bracken (--bracken_save_intermediatekraken2): not a kraken2 profile
+        write(os.path.join(d, "S_1_db1.bracken.kraken2.report.txt"), KREPORT)
         os.makedirs(os.path.join(tmp, "bracken", "db1"))
-        write(os.path.join(tmp, "bracken", "db1", "S_1_db1.bracken.kraken2.report_bracken_species.txt"), KREPORT)
+        # file names as written by nf-core/taxprofiler 2.0 (BRACKEN_BRACKEN ext.prefix + module suffix)
+        write(os.path.join(tmp, "bracken", "db1", "S_1_db1.bracken.kraken2.report_bracken.txt"), KREPORT)
+        write(os.path.join(tmp, "bracken", "db1", "S_1_db1.bracken.tsv"), "name\n")
         out = os.path.join(tmp, "p.csv")
         taxprofiler_sheet.main(["--taxprofiler_outdir", tmp, "--profilers", "kraken2,bracken", "--output", out])
         with open(out) as h:

@@ -104,3 +104,40 @@ test_that("rank_matrix returns an empty result for a missing rank", {
   expect_equal(nrow(r$counts), 0)
   expect_equal(nrow(r$taxonomy), 0)
 })
+
+test_that("count detection, empty-sample and missing-group helpers", {
+  expect_true(is_count_matrix(matrix(c(1, 2, 3, 0), 2)))
+  expect_false(is_count_matrix(matrix(c(1.5, 2, 3, 0), 2)))
+  # MetaPhlAn tables can happen to be all-integer; the caller can force "not counts"
+  expect_false(is_count_matrix(matrix(c(100, 0, 0, 100), 2), "false"))
+  z <- matrix(c(1, 2, 0, 0, 3, 4), 2, dimnames = list(c("a", "b"), c("S1", "S2", "S3")))
+  expect_warning(z2 <- drop_empty_samples(z), "S2")
+  expect_equal(colnames(z2), c("S1", "S3"))
+  md <- data.frame(group = c("A", NA, "B"), batch = c("x", "y", NA), row.names = c("S1", "S2", "S3"))
+  expect_warning(ok <- complete_samples(md, c("group", "batch")), "S2, S3")
+  expect_equal(ok, "S1")
+  expect_equal(complete_samples(md, "not_a_column"), c("S1", "S2", "S3"))
+})
+
+test_that("beta_diversity.R: Jaccard is not degenerate with --min_rel 0 and NA groups are excluded", {
+  skip_if_not_installed("vegan")
+  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("optparse")
+  d <- tempfile(); dir.create(d)
+  tab <- data.frame(taxon = paste0("t", 1:4),
+                    S1 = c(10, 0, 5, 1), S2 = c(0, 8, 5, 0), S3 = c(10, 10, 0, 2),
+                    S4 = c(3, 0, 0, 9), S5 = c(1, 1, 1, 1), check.names = FALSE)
+  write.table(tab, file.path(d, "t.tsv"), sep = "\t", quote = FALSE, row.names = FALSE)
+  writeLines(c("sample\tgroup", "S1\tA", "S2\tA", "S3\tB", "S4\tB", "S5\t"), file.path(d, "m.tsv"))
+  out <- file.path(d, "out")
+  st <- system2(file.path(root, "bin", "beta_diversity.R"),
+                c("--table", file.path(d, "t.tsv"), "--metadata", file.path(d, "m.tsv"), "--outdir", out,
+                  "--min_rel", "0", "--min_prev", "0", "--n_perm", "9", "--distances", "bray,jaccard"),
+                stdout = FALSE, stderr = FALSE)
+  expect_equal(st, 0)
+  j <- as.matrix(read.delim(file.path(out, "profile_jaccard_distance.tsv"), row.names = 1))
+  expect_gt(max(j), 0)
+  expect_equal(nrow(j), 5)                     # S5 (no group) is still in the distances / PCoA
+  p <- read.delim(file.path(out, "profile_permanova.tsv"))
+  expect_equal(p$df[p$distance == "bray" & p$term == "Total"], 3)  # but not in PERMANOVA (4 samples)
+})

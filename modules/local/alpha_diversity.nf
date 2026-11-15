@@ -16,6 +16,8 @@ process ALPHA_DIVERSITY {
     path 'versions.yml'                                         , emit: versions
 
     script:
+    // MetaPhlAn tables are relative abundances; never treat them as counts
+    def counts = profiler == 'metaphlan' ? 'false' : 'auto'
     """
     alpha_diversity.R \\
         --table ${table} \\
@@ -23,6 +25,7 @@ process ALPHA_DIVERSITY {
         --metadata ${metadata} \\
         --sample_col ${params.sample_col} \\
         --group_col ${params.group_col} \\
+        --counts ${counts} \\
         --seed ${params.seed}
 
     r_versions.R versions.yml "${task.process}" vegan ggplot2

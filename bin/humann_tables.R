@@ -31,7 +31,7 @@ pre <- file.path(args$outdir, paste0("humann_", args$type))
 
 files <- trimws(strsplit(args$files, ",")[[1]])
 samples <- if (nzchar(args$samples)) trimws(strsplit(args$samples, ",")[[1]]) else
-  sub("(_[A-Za-z0-9]+)?(_pathabundance|_genefamilies|_pathcoverage)?\\.tsv$", "", basename(files))
+  sub("(_pathabundance|_genefamilies|_pathcoverage)?\\.tsv$", "", basename(files))
 if (length(samples) != length(files)) stop("--samples and --files differ in length")
 vecs <- setNames(lapply(files, read_humann_file), samples)
 raw <- join_humann(vecs)
@@ -54,7 +54,7 @@ uns <- uns[, al$samples, drop = FALSE]
 summ <- data.frame(feature = rownames(uns), mean = rowMeans(uns), prevalence = rowMeans(uns > 0))
 if (al$has_meta && args$group_col %in% colnames(al$meta)) {
   g <- factor(al$meta[colnames(uns), args$group_col])
-  for (lv in levels(g)) summ[[paste0("mean_", lv)]] <- rowMeans(uns[, g == lv, drop = FALSE])
+  for (lv in levels(g)) summ[[paste0("mean_", lv)]] <- rowMeans(uns[, which(g == lv), drop = FALSE])
 }
 summ <- summ[order(-summ$mean), ]
 write_tsv(summ, paste0(pre, "_summary.tsv"))
@@ -68,7 +68,10 @@ if (length(top) >= 1 && ncol(uns) >= 1) {
     ord <- colnames(uns)[order(al$meta[colnames(uns), args$group_col])]
     long$sample <- factor(long$sample, levels = ord)
   }
-  g <- ggplot(long, aes(sample, feature, fill = log10(value + min(value[value > 0], 1e-12) / 2))) +
+  # pseudocount for log10: half the smallest positive value shown
+  pc <- if (any(long$value > 0)) min(long$value[long$value > 0]) / 2 else 1e-12
+  long$log_value <- log10(long$value + pc)
+  g <- ggplot(long, aes(sample, feature, fill = log_value)) +
     geom_tile() + scale_fill_viridis_c(name = paste0("log10 ", args$units)) +
     labs(x = NULL, y = NULL, title = sprintf("HUMAnN %s: top %d features", args$type, length(top))) +
     theme_minimal(base_size = 8) + theme(axis.text.x = element_text(angle = 90, vjust = 0.5, hjust = 1))

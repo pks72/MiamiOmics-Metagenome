@@ -4,13 +4,14 @@
 # Build + push (maintainer):
 #   docker build -t ghcr.io/pks72/miamiomics-metagenome:0.9.0 containers/
 #   docker push ghcr.io/pks72/miamiomics-metagenome:0.9.0
-FROM bioconductor/bioconductor_docker:RELEASE_3_21
+FROM bioconductor/bioconductor_docker:RELEASE_3_22
 
 LABEL org.opencontainers.image.source="https://github.com/pks72/MiamiOmics-Metagenome" \
       org.opencontainers.image.description="R + Bioconductor packages for MiamiOmics-Metagenome downstream analysis" \
       org.opencontainers.image.licenses="MIT"
 
-# Bioconductor 3.21 pins package versions to that release (R 4.5).
+# Bioconductor 3.22 pins Bioconductor package versions to that release (R 4.5); the same
+# release is pinned in environment.yml (bioconda has no 3.21 builds).
 RUN Rscript -e 'BiocManager::install(c("phyloseq", "TreeSummarizedExperiment", "ALDEx2"), ask = FALSE, update = FALSE)' \
  && Rscript -e 'install.packages(c("vegan", "permute", "optparse", "ggplot2"), repos = "https://cloud.r-project.org")' \
  && Rscript -e 'for (p in c("phyloseq","TreeSummarizedExperiment","ALDEx2","vegan","optparse","ggplot2")) library(p, character.only = TRUE)'

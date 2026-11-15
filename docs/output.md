@@ -30,7 +30,7 @@ Per-sample profiler outputs: `kraken2/<sample>.kraken2.report.txt`, `bracken/<sa
 
 ## objects/
 
-`<p>_phyloseq.rds` (otu_table, tax_table, sample_data) and `<p>_tse.rds` (TreeSummarizedExperiment with `counts` assay, rowData taxonomy, colData metadata) at `--stats_rank`. Load with `readRDS()`.
+`<p>_phyloseq.rds` (otu_table, tax_table, sample_data) and `<p>_tse.rds` (TreeSummarizedExperiment with a `counts` assay for Kraken2/Bracken or a `relabundance` assay for MetaPhlAn, rowData taxonomy, colData metadata) at `--stats_rank`. Load with `readRDS()`.
 
 ## stats/<p>/
 

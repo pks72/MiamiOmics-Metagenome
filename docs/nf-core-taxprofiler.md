@@ -7,7 +7,7 @@ This repository keeps its own upstream simple (fastp → Bowtie2 → Kraken2/Bra
 
 The recommended split for large studies: profile with nf-core/taxprofiler, then run this pipeline in **profiles mode** (`--input_profiles`) for merged tables, phyloseq/TreeSummarizedExperiment objects, diversity statistics, differential abundance and the report.
 
-> Parameter names below follow nf-core/taxprofiler 1.2 and nf-core/mag 3.x (replace `<release>` with a current tag). Always pin a release with `-r` and check that release's parameter documentation.
+> The nf-core/taxprofiler parameters, sheet formats and output file names below were checked against release 2.0.1 (the current release in November 2026); nf-core/mag parameters follow mag 3.x (replace `<release>` with a current tag). Always pin a release with `-r` and check that release's parameter documentation.
 
 ## 1. Platform settings for nf-core pipelines
 
@@ -49,7 +49,7 @@ metaphlan,mpa4,,short,/db/metaphlan
 Run (Pegasus example):
 
 ```bash
-nextflow run nf-core/taxprofiler -r 1.2.0 \
+nextflow run nf-core/taxprofiler -r 2.0.1 \
     -profile apptainer -c MiamiOmics-Metagenome/conf/pegasus.config --lsf_project <project> \
     --input samplesheet.csv --databases databases.csv --outdir taxprofiler_results \
     --perform_shortread_qc --perform_shortread_hostremoval \
@@ -58,7 +58,7 @@ nextflow run nf-core/taxprofiler -r 1.2.0 \
     --run_kraken2 --run_bracken --run_metaphlan
 ```
 
-Use `--perform_runmerging` (or one run per sample) so each sample has one report; otherwise reports are per run.
+Use `--perform_runmerging` so each sample has one report named after the sample. Without it, taxprofiler names every file `<sample>_<run_accession>_<db_name>.…` (even when a sample has a single run), so the sample names collected below would include the run accession and not match your metadata.
 
 ## 3. Feed taxprofiler results into this pipeline
 
@@ -77,7 +77,7 @@ nextflow run pks72/MiamiOmics-Metagenome -profile pegasus --lsf_project <project
     --keep_domains Bacteria,Archaea --outdir downstream_results
 ```
 
-The helper reads per-sample files only (`kraken2/<db>/*.kraken2.report.txt`, `bracken/<db>/*report_bracken*.txt`, `metaphlan/<db>/*metaphlan_profile.txt`) and strips the `_<db_name>.…` suffix to recover sample names. taxprofiler's merged tables (`taxpasta/`, `*_combined_reports.txt`) are not used: this pipeline merges the per-sample files itself so all profilers get the same lineage format, filters and statistics. Check that the sample names in `profiles.csv` match the `sample` column of your metadata.
+The helper reads per-sample files only (`kraken2/<db>/*.kraken2.report.txt`, `bracken/<db>/*report_bracken*.txt`, `metaphlan/<db>/*metaphlan_profile.txt`; the intermediate `*.bracken.kraken2.report.txt` files written with `--bracken_save_intermediatekraken2` are skipped) and strips the `_<db_name>.…` suffix to recover sample names. taxprofiler's merged tables (`taxpasta/`, `*_combined_reports.txt`) are not used: this pipeline merges the per-sample files itself so all profilers get the same lineage format, filters and statistics. Check that the sample names in `profiles.csv` match the `sample` column of your metadata.
 
 ## 4. Assembly and binning: nf-core/mag
 

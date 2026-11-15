@@ -28,6 +28,7 @@ process BUILD_OBJECTS {
         --sample_col ${params.sample_col} \\
         --ranks ${ranks} \\
         --object_rank ${params.stats_rank} \\
+        --counts ${profiler == 'metaphlan' ? 'false' : 'auto'} \\
         --keep_domains '${params.keep_domains ?: ''}' \\
         --exclude_regex '${params.exclude_taxa_regex ?: ''}'
 

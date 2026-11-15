@@ -30,7 +30,7 @@ df <- read_delim_auto(args$table)
 m <- as.matrix(df[, -1, drop = FALSE]); rownames(m) <- df[[1]]; m[is.na(m)] <- 0
 al <- align_metadata(colnames(m), args$metadata, args$sample_col)
 m <- m[, al$samples, drop = FALSE]
-is_counts <- if (args$counts == "auto") all(abs(m - round(m)) < 1e-8) else tolower(args$counts) == "true"
+is_counts <- is_count_matrix(m, args$counts)
 
 x <- t(m)  # vegan: samples in rows
 rel <- t(rel_abund(m))

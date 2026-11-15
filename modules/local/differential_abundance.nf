@@ -15,6 +15,8 @@ process DIFFERENTIAL_ABUNDANCE {
     path 'versions.yml'   , emit: versions
 
     script:
+    // MetaPhlAn tables are relative abundances; never treat them as counts
+    def counts = profiler == 'metaphlan' ? 'false' : 'auto'
     """
     differential_abundance.R \\
         --table ${table} \\
@@ -22,6 +24,7 @@ process DIFFERENTIAL_ABUNDANCE {
         --metadata ${metadata} \\
         --sample_col ${params.sample_col} \\
         --group_col ${params.group_col} \\
+        --counts ${counts} \\
         --method ${params.da_method} \\
         --min_rel ${params.min_rel_abundance} \\
         --min_prev ${params.min_prevalence} \\

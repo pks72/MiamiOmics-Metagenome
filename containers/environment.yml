@@ -5,11 +5,12 @@ channels:
   - conda-forge
   - bioconda
 dependencies:
-  - r-base=4.4
-  - r-optparse=1.7
-  - r-ggplot2=3.5
-  - r-vegan=2.6
+# Same R / Bioconductor release (R 4.5, Bioconductor 3.22) as containers/Dockerfile.
+  - r-base=4.5
+  - r-optparse=1.8
+  - r-ggplot2=4.0
+  - r-vegan=2.7
   - r-permute=0.9
-  - bioconductor-phyloseq=1.50
-  - bioconductor-treesummarizedexperiment=2.14
-  - bioconductor-aldex2=1.38
+  - bioconductor-phyloseq=1.54
+  - bioconductor-treesummarizedexperiment=2.18
+  - bioconductor-aldex2=1.42

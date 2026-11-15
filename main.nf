@@ -106,6 +106,20 @@ def validateParams() {
     }
     if (!(params.da_method in ['auto', 'aldex2', 'clr_wilcox'])) error "--da_method must be auto, aldex2 or clr_wilcox"
     if (!(params.humann_units in ['relab', 'cpm'])) error "--humann_units must be relab or cpm"
+    // A misspelt rank would silently give empty tables downstream, so check them here
+    def ranks = ['domain', 'kingdom', 'phylum', 'class', 'order', 'family', 'genus', 'species', 'strain']
+    def asked = [params.stats_rank] + params.barplot_ranks.tokenize(',') + params.export_ranks.tokenize(',')
+    def bad   = asked.collect { it.trim() }.findAll { !(it in ranks) }
+    if (bad) error "Unknown rank(s) ${bad.unique()} in --stats_rank/--barplot_ranks/--export_ranks; use ${ranks.join(', ')}"
+    def brackenLevels = ['D': 'domain', 'P': 'phylum', 'C': 'class', 'O': 'order', 'F': 'family', 'G': 'genus', 'S': 'species', 'S1': 'species']
+    if (params.input && params.run_bracken) {
+        if (!(params.bracken_level in brackenLevels)) error "--bracken_level must be one of ${brackenLevels.keySet().join(', ')}"
+        // Bracken's report has no taxa below the re-estimation level
+        def lvl = brackenLevels[params.bracken_level]
+        if (ranks.indexOf(params.stats_rank) > ranks.indexOf(lvl)) {
+            log.warn "--stats_rank ${params.stats_rank} is below --bracken_level ${params.bracken_level} (${lvl}): the Bracken ${params.stats_rank} table will be empty"
+        }
+    }
 }
 
 // ---- workflow -----------------------------------------------------------------------
